@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Documentation | Tom and Jerry Chase</title>
+  <meta
+    name="description"
+    content="Documentation hub for the Tom and Jerry Chase project, including architecture notes, customization guidance, and Vercel deployment instructions."
+  >
+  <meta name="theme-color" content="#f7f2dd">
+  <style>
+    :root {
+      --bg-top: #f7f2dd;
+      --bg-bottom: #d7e8f4;
+      --panel: rgba(255, 251, 242, 0.92);
+      --panel-border: rgba(67, 54, 34, 0.12);
+      --text: #2c2418;
+      --muted: #665947;
+      --accent: #2f6f67;
+      --shadow: 0 22px 48px rgba(52, 43, 28, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px;
+      background:
+        radial-gradient(circle at top, rgba(255, 255, 255, 0.92), transparent 40%),
+        linear-gradient(160deg, var(--bg-top), var(--bg-bottom));
+      color: var(--text);
+      font-family: "Trebuchet MS", "Gill Sans", "Avenir Next", sans-serif;
+    }
+
+    .docs-shell {
+      width: min(960px, 100%);
+      margin: 0 auto;
+      padding: clamp(24px, 3vw, 34px);
+      border-radius: 28px;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .eyebrow {
+      margin: 0;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    h1 {
+      margin: 12px 0 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2rem, 5vw, 3rem);
+      line-height: 1.05;
+    }
+
+    .subtitle {
+      margin: 14px 0 0;
+      max-width: 60ch;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .nav-link,
+    .doc-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 700;
+      transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+    }
+
+    .nav-link {
+      background: var(--accent);
+      color: #fffdf7;
+      box-shadow: 0 10px 20px rgba(47, 111, 103, 0.22);
+    }
+
+    .nav-link:hover,
+    .doc-link:hover {
+      transform: translateY(-1px);
+    }
+
+    .doc-grid {
+      margin-top: 28px;
+      display: grid;
+      gap: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .doc-card {
+      padding: 20px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(67, 54, 34, 0.08);
+    }
+
+    .doc-card h2 {
+      margin: 0 0 10px;
+      font-size: 1.08rem;
+    }
+
+    .doc-card p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .doc-link {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(67, 54, 34, 0.08);
+      color: var(--text);
+      box-shadow: 0 10px 18px rgba(52, 43, 28, 0.08);
+    }
+
+    .summary {
+      margin-top: 28px;
+      padding: 22px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.66);
+      border: 1px solid rgba(67, 54, 34, 0.08);
+    }
+
+    .summary h2 {
+      margin: 0 0 12px;
+      font-size: 1.08rem;
+    }
+
+    .summary p,
+    .summary li {
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .summary ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .summary li + li {
+      margin-top: 8px;
+    }
+
+    @media (max-width: 560px) {
+      body {
+        padding: 16px;
+      }
+
+      .docs-shell {
+        border-radius: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="docs-shell">
+    <div class="topbar">
+      <p class="eyebrow">Documentation</p>
+      <a class="nav-link" href="../index.html">Back to Chase</a>
+    </div>
+
+    <h1>Tom and Jerry Chase Docs</h1>
+    <p class="subtitle">
+      This hub connects the repo documentation with the deployed static site. Use it as the main entry point for implementation notes, customization details, and Vercel deployment guidance.
+    </p>
+
+    <section class="doc-grid" aria-label="Documentation pages">
+      <article class="doc-card">
+        <h2>Root README</h2>
+        <p>Project overview, local preview steps, file layout, and the main documentation map.</p>
+        <a class="doc-link" href="../README.md">Open README.md</a>
+      </article>
+
+      <article class="doc-card">
+        <h2>Architecture</h2>
+        <p>How the state, turn loop, grid rendering, and greedy chase behavior are organized inside the single HTML file.</p>
+        <a class="doc-link" href="architecture.md">Open architecture.md</a>
+      </article>
+
+      <article class="doc-card">
+        <h2>Customization</h2>
+        <p>Where to adjust the board size, timing, theme variables, copy, and documentation links.</p>
+        <a class="doc-link" href="customization.md">Open customization.md</a>
+      </article>
+
+      <article class="doc-card">
+        <h2>Vercel Deployment</h2>
+        <p>Static deployment guidance for serving the main page at `/` and the docs hub at `/docs/`.</p>
+        <a class="doc-link" href="vercel-deployment.md">Open vercel-deployment.md</a>
+      </article>
+    </section>
+
+    <section class="summary" aria-label="Summary">
+      <h2>Documentation Hooks</h2>
+      <ul>
+        <li>The main page now links to this docs hub with a `Documentation` button near the bottom of `index.html`.</li>
+        <li>This docs hub links back to `../index.html`, which keeps navigation working in local previews and on Vercel.</li>
+        <li>The markdown files remain the source documentation for repo readers, while this HTML page gives the deployed site a clean documentation landing page.</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

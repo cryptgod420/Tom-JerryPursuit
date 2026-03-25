@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tom and Jerry Chase | Grid Pursuit</title>
+  <meta
+    name="description"
+    content="A playful Tom and Jerry chase across a 10x10 grid where Jerry moves randomly and Tom greedily closes the Manhattan distance."
+  >
+  <meta name="theme-color" content="#f7f2dd">
+  <meta name="color-scheme" content="light">
+  <meta name="application-name" content="Tom and Jerry Chase">
+  <meta name="apple-mobile-web-app-title" content="Tom and Jerry Chase">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Tom and Jerry Chase | Grid Pursuit">
+  <meta
+    property="og:description"
+    content="Watch Tom greedily chase Jerry across a 10x10 grid while Jerry darts one random step at a time."
+  >
+  <meta property="og:site_name" content="Tom and Jerry Chase">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Tom and Jerry Chase | Grid Pursuit">
+  <meta
+    name="twitter:description"
+    content="A single-page Tom and Jerry chase with a random Jerry, a greedy Tom, and a clean visual board."
+  >
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23f7f2dd'/%3E%3Ccircle cx='32' cy='32' r='24' fill='%23f29f67'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' font-size='30'%3E%F0%9F%90%B1%3C/text%3E%3C/svg%3E"
+  >
+  <style>
+    :root {
+      --bg-top: #f7f2dd;
+      --bg-bottom: #d7e8f4;
+      --panel: rgba(255, 251, 242, 0.9);
+      --panel-border: rgba(67, 54, 34, 0.12);
+      --text: #2c2418;
+      --muted: #665947;
+      --cell-light: #fff8e8;
+      --cell-dark: #eed7b6;
+      --cat-cell: #f29f67;
+      --mouse-cell: #7dc9c2;
+      --caught-cell: #f06d5f;
+      --shadow: 0 22px 48px rgba(52, 43, 28, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at top, rgba(255, 255, 255, 0.9), transparent 40%),
+        linear-gradient(160deg, var(--bg-top), var(--bg-bottom));
+      color: var(--text);
+      font-family: "Trebuchet MS", "Gill Sans", "Avenir Next", sans-serif;
+    }
+
+    .chase-shell {
+      width: min(92vw, 720px);
+      padding: clamp(22px, 3vw, 32px);
+      border-radius: 28px;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2rem, 5vw, 3.1rem);
+      line-height: 1;
+    }
+
+    .subtitle {
+      margin: 12px 0 0;
+      font-size: 1rem;
+      color: var(--muted);
+    }
+
+    .hud {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .badge {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(67, 54, 34, 0.08);
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .reset-button {
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 999px;
+      background: #2f6f67;
+      color: #fffdf7;
+      font: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(47, 111, 103, 0.22);
+      transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+    }
+
+    .reset-button:hover {
+      background: #255951;
+      transform: translateY(-1px);
+      box-shadow: 0 14px 24px rgba(47, 111, 103, 0.25);
+    }
+
+    .reset-button:active {
+      transform: translateY(0);
+      box-shadow: 0 8px 14px rgba(47, 111, 103, 0.18);
+    }
+
+    .reset-button:focus-visible {
+      outline: 3px solid rgba(47, 111, 103, 0.28);
+      outline-offset: 3px;
+    }
+
+    .info-button {
+      width: 42px;
+      height: 42px;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--text);
+      font: inherit;
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(52, 43, 28, 0.12);
+      transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+    }
+
+    .info-button:hover {
+      background: rgba(255, 255, 255, 0.96);
+      transform: translateY(-1px);
+      box-shadow: 0 14px 22px rgba(52, 43, 28, 0.15);
+    }
+
+    .info-button:active {
+      transform: translateY(0);
+      box-shadow: 0 8px 14px rgba(52, 43, 28, 0.12);
+    }
+
+    .info-button:focus-visible {
+      outline: 3px solid rgba(47, 111, 103, 0.24);
+      outline-offset: 3px;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .info-panel {
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(67, 54, 34, 0.08);
+      color: var(--text);
+    }
+
+    .info-panel[hidden] {
+      display: none;
+    }
+
+    .info-panel h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+    }
+
+    .info-panel p {
+      margin: 0;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .status {
+      min-height: 1.5em;
+      margin-top: 18px;
+      font-size: 1.04rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .status.caught {
+      color: #a8352b;
+    }
+
+    .board-wrap {
+      margin-top: 22px;
+      padding: clamp(10px, 2vw, 16px);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid rgba(67, 54, 34, 0.08);
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(var(--grid-size, 10), minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .cell {
+      aspect-ratio: 1 / 1;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      font-size: clamp(1rem, 3.3vw, 1.8rem);
+      user-select: none;
+      background: var(--cell-light);
+      transition: transform 140ms ease, background-color 140ms ease;
+    }
+
+    .cell.dark {
+      background: var(--cell-dark);
+    }
+
+    .cell.cat {
+      background: var(--cat-cell);
+      transform: scale(1.03);
+    }
+
+    .cell.mouse {
+      background: var(--mouse-cell);
+      transform: scale(1.03);
+    }
+
+    .cell.caught {
+      background: var(--caught-cell);
+      transform: scale(1.04);
+    }
+
+    .legend {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .resource-bar {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .resource-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(67, 54, 34, 0.08);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 700;
+      transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+    }
+
+    .resource-link:hover {
+      background: rgba(255, 255, 255, 0.95);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 22px rgba(52, 43, 28, 0.12);
+    }
+
+    .resource-link:focus-visible {
+      outline: 3px solid rgba(47, 111, 103, 0.24);
+      outline-offset: 3px;
+    }
+
+    .resource-note {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 16px;
+      }
+
+      .chase-shell {
+        width: 100%;
+        border-radius: 22px;
+      }
+
+      .board {
+        gap: 4px;
+      }
+
+      .cell {
+        border-radius: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="chase-shell">
+    <p class="eyebrow">Tom and Jerry</p>
+    <h1>Tom Chases Jerry</h1>
+    <p class="subtitle">Jerry darts randomly while Tom greedily closes the distance.</p>
+
+    <section class="hud" aria-label="Chase status">
+      <div class="badge" id="turn-label">Turn: 0</div>
+      <div class="badge">Heuristic: Manhattan distance</div>
+      <div class="control-row">
+        <button
+          class="info-button"
+          id="info-button"
+          type="button"
+          aria-label="How it works"
+          aria-controls="info-panel"
+          aria-expanded="false"
+        >i</button>
+        <button class="reset-button" id="reset-button" type="button">Play Again</button>
+      </div>
+    </section>
+
+    <section class="info-panel" id="info-panel" aria-label="How it works" hidden>
+      <h2>How it works</h2>
+      <p>Jerry moves first and picks one random up, down, left, or right step. Tom moves second and chooses the neighboring cell that gives the smallest Manhattan distance to Jerry. The board advances automatically every turn until Tom lands on Jerry.</p>
+    </section>
+
+    <p class="status" id="status-message" aria-live="polite"></p>
+
+    <section class="board-wrap">
+      <div
+        class="board"
+        id="board"
+        role="grid"
+        aria-label="Tom and Jerry board"
+      ></div>
+    </section>
+
+    <section class="legend" aria-label="Legend">
+      <span>🐱 Tom = greedy chase</span>
+      <span>🐭 Jerry = random move</span>
+      <span>Each tick moves one cell orthogonally</span>
+    </section>
+
+    <section class="resource-bar" aria-label="Documentation">
+      <a class="resource-link" href="docs/">Documentation</a>
+      <span class="resource-note">Deployment notes and implementation details live in the docs hub.</span>
+    </section>
+  </main>
+
+  <script>
+    const GRID_SIZE = 10;
+    const TURN_DELAY_MS = 350;
+    const CAT_TIE_BREAK_DIRECTIONS = [
+      { row: -1, col: 0 },
+      { row: 0, col: -1 },
+      { row: 0, col: 1 },
+      { row: 1, col: 0 }
+    ];
+
+    const state = {
+      cat: null,
+      mouse: null,
+      turnCount: 0,
+      isRunning: false,
+      timerHandle: null
+    };
+
+    const boardElement = document.getElementById("board");
+    const turnLabelElement = document.getElementById("turn-label");
+    const statusMessageElement = document.getElementById("status-message");
+    const infoButtonElement = document.getElementById("info-button");
+    const infoPanelElement = document.getElementById("info-panel");
+    const resetButtonElement = document.getElementById("reset-button");
+
+    boardElement.style.setProperty("--grid-size", GRID_SIZE);
+
+    function randomInt(max) {
+      return Math.floor(Math.random() * max);
+    }
+
+    function createRandomPosition() {
+      return {
+        row: randomInt(GRID_SIZE),
+        col: randomInt(GRID_SIZE)
+      };
+    }
+
+    function positionsEqual(first, second) {
+      return first.row === second.row && first.col === second.col;
+    }
+
+    function getOrthogonalNeighbors(position) {
+      return CAT_TIE_BREAK_DIRECTIONS
+        .map((direction) => ({
+          row: position.row + direction.row,
+          col: position.col + direction.col
+        }))
+        .filter((candidate) =>
+          candidate.row >= 0 &&
+          candidate.row < GRID_SIZE &&
+          candidate.col >= 0 &&
+          candidate.col < GRID_SIZE
+        );
+    }
+
+    function manhattanDistance(from, to) {
+      return Math.abs(from.row - to.row) + Math.abs(from.col - to.col);
+    }
+
+    function renderBoard() {
+      boardElement.innerHTML = "";
+
+      for (let row = 0; row < GRID_SIZE; row += 1) {
+        for (let col = 0; col < GRID_SIZE; col += 1) {
+          const cell = document.createElement("div");
+          const isDarkCell = (row + col) % 2 === 1;
+          const currentPosition = { row, col };
+          const catHere = positionsEqual(currentPosition, state.cat);
+          const mouseHere = positionsEqual(currentPosition, state.mouse);
+
+          cell.className = `cell${isDarkCell ? " dark" : ""}`;
+          cell.setAttribute("role", "gridcell");
+          cell.setAttribute("aria-label", `Row ${row + 1}, column ${col + 1}`);
+
+          if (catHere && mouseHere) {
+            cell.classList.add("caught");
+            cell.textContent = "🐱";
+          } else if (catHere) {
+            cell.classList.add("cat");
+            cell.textContent = "🐱";
+          } else if (mouseHere) {
+            cell.classList.add("mouse");
+            cell.textContent = "🐭";
+          }
+
+          boardElement.appendChild(cell);
+        }
+      }
+    }
+
+    function renderStatus(message, caught = false) {
+      turnLabelElement.textContent = `Turn: ${state.turnCount}`;
+      statusMessageElement.textContent = message;
+      statusMessageElement.classList.toggle("caught", caught);
+    }
+
+    function moveMouseRandomly() {
+      const neighbors = getOrthogonalNeighbors(state.mouse);
+      const nextMove = neighbors[randomInt(neighbors.length)];
+      state.mouse = nextMove;
+    }
+
+    function moveCatGreedy() {
+      const candidates = getOrthogonalNeighbors(state.cat);
+      let bestMove = candidates[0];
+      let bestDistance = manhattanDistance(bestMove, state.mouse);
+
+      for (let index = 1; index < candidates.length; index += 1) {
+        const candidate = candidates[index];
+        const candidateDistance = manhattanDistance(candidate, state.mouse);
+
+        if (candidateDistance < bestDistance) {
+          bestMove = candidate;
+          bestDistance = candidateDistance;
+        }
+      }
+
+      state.cat = bestMove;
+    }
+
+    function setInfoPanelVisibility(isVisible) {
+      infoPanelElement.hidden = !isVisible;
+      infoButtonElement.setAttribute("aria-expanded", String(isVisible));
+    }
+
+    function stopChase(message) {
+      state.isRunning = false;
+
+      if (state.timerHandle !== null) {
+        clearTimeout(state.timerHandle);
+        state.timerHandle = null;
+      }
+
+      renderBoard();
+      renderStatus(message, true);
+    }
+
+    function scheduleNextTurn() {
+      if (!state.isRunning) {
+        return;
+      }
+
+      state.timerHandle = window.setTimeout(runTurn, TURN_DELAY_MS);
+    }
+
+    function runTurn() {
+      if (!state.isRunning) {
+        return;
+      }
+
+      state.turnCount += 1;
+      moveMouseRandomly();
+
+      if (positionsEqual(state.cat, state.mouse)) {
+        stopChase("Tom caught Jerry!");
+        return;
+      }
+
+      moveCatGreedy();
+
+      if (positionsEqual(state.cat, state.mouse)) {
+        stopChase("Tom caught Jerry!");
+        return;
+      }
+
+      renderBoard();
+      renderStatus("Tom is chasing Jerry...");
+      scheduleNextTurn();
+    }
+
+    function initializeChase() {
+      if (state.timerHandle !== null) {
+        clearTimeout(state.timerHandle);
+        state.timerHandle = null;
+      }
+
+      state.cat = createRandomPosition();
+      state.mouse = createRandomPosition();
+
+      while (positionsEqual(state.cat, state.mouse)) {
+        state.mouse = createRandomPosition();
+      }
+
+      state.turnCount = 0;
+      state.isRunning = true;
+      state.timerHandle = null;
+
+      renderBoard();
+      renderStatus("Tom is after Jerry...");
+      scheduleNextTurn();
+    }
+
+    infoButtonElement.addEventListener("click", () => {
+      setInfoPanelVisibility(infoPanelElement.hidden);
+    });
+
+    resetButtonElement.addEventListener("click", initializeChase);
+
+    initializeChase();
+  </script>
+</body>
+</html>
